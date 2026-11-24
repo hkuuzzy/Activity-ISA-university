@@ -2,43 +2,71 @@ import Layout from "../navbar/Layout.jsx";
 import LoadState from "../modalDirectory/LoadState.jsx";
 import PageHeader from "../navbar/PageHeader.jsx";
 import useApi from "../../services/useApi.js";
+import { GraduationCap, Megaphone, Plus, UsersRound } from "lucide-react";
+import { Link } from "react-router-dom";
 import "../styles/HomePage.css";
-
-const schedule = [
-  ["7:30 AM", "Grade 9 “ Rizal A English", "Room 101"],
-  ["9:00 AM", "Grade 10 “ Rizal A Mathematics", "Room 204"],
-  ["10:30 AM", "Grade 11 “ Mabini A Science", "Lab 2"],
-  ["1:00 PM", "Grade 12 “ Luna A History", "Room 305"],
-];
 
 export default function HomePage() {
   const { data, error, loading, reload } = useApi("/api/dashboard");
   return (
     <Layout>
-      <PageHeader title="Good day">Here is what is happening at school today.</PageHeader>
+      <PageHeader title="Dashboard">Overview and shortcuts for university administration.</PageHeader>
       <LoadState loading={loading} error={error} onRetry={reload} />
       {data && (
         <>
-          <div className="grid">
-            <div className="card stat"><b>{data.students}</b><span>Students</span></div>
-            <div className="card stat"><b>{data.teachers}</b><span>Professors</span></div>
-            <div className="card stat"><b>{data.classesToday}</b><span>Classes today</span></div>
-            <div className="card stat"><b>{data.attendance}</b><span>Attendance this week</span></div>
+          <div className="overview-grid">
+            <Link className="card stat stat-link" to="/students">
+              <div className="stat-icon"><UsersRound size={22} /></div>
+              <div><b>{data.students}</b><span>Students</span></div>
+            </Link>
+            <Link className="card stat stat-link" to="/teachers">
+              <div className="stat-icon"><GraduationCap size={22} /></div>
+              <div><b>{data.teachers}</b><span>Teachers</span></div>
+            </Link>
+            <Link className="card stat stat-link" to="/announcements">
+              <div className="stat-icon"><Megaphone size={22} /></div>
+              <div><b>{data.announcements}</b><span>Announcements</span></div>
+            </Link>
           </div>
-          <section className="card board">
-            <h2>Today's schedule</h2>
-            {schedule.map(([time, description, room], index) => (
-              <div className={`slot${index === 1 ? " now" : ""}`} key={time}>
-                <time>{time}</time><span>{description}</span><span className="muted">{room}</span>
-              </div>
-            ))}
-          </section>
-          {data.featuredAnnouncement && (
+          <div className="dashboard-content">
             <section className="card board">
-              <h2>Announcements</h2>
-              <p><b>{data.featuredAnnouncement.title}</b> <span className="muted">Posted by {data.featuredAnnouncement.postedBy}</span></p>
+              <div className="section-title-row">
+                <h2>Quick Actions</h2>
+              </div>
+              <div className="quick-actions">
+                <Link className="quick-action" to="/students">
+                  <span className="quick-icon"><Plus size={18} /></span>
+                  <span><strong>Add Student</strong><small>Open the student directory</small></span>
+                </Link>
+                <Link className="quick-action" to="/teachers">
+                  <span className="quick-icon"><Plus size={18} /></span>
+                  <span><strong>Add Teacher</strong><small>Open the faculty directory</small></span>
+                </Link>
+                <Link className="quick-action" to="/announcements">
+                  <span className="quick-icon"><Megaphone size={18} /></span>
+                  <span><strong>Manage Announcements</strong><small>Create, edit, or delete notices</small></span>
+                </Link>
+              </div>
             </section>
-          )}
+            <section className="card board system-panel">
+              <div className="section-title-row">
+                <h2>Latest Announcement</h2>
+                <Link className="text-button" to="/announcements">View all</Link>
+              </div>
+              {data.featuredAnnouncement ? (
+                <div className="announcement-preview">
+                  <span className={`tag${data.featuredAnnouncement.important ? "" : " secondary"}`}>
+                    {data.featuredAnnouncement.category}
+                  </span>
+                  <h3>{data.featuredAnnouncement.title}</h3>
+                  <p className="muted">{data.featuredAnnouncement.body}</p>
+                  <span className="meta">Posted by {data.featuredAnnouncement.postedBy}</span>
+                </div>
+              ) : (
+                <p className="muted">No announcements have been posted.</p>
+              )}
+            </section>
+          </div>
         </>
       )}
     </Layout>

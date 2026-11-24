@@ -39,6 +39,31 @@ tbody tr:hover { background: #f6f9fd; }
 .record-form .field { margin: 0; }
 .record-form > button { justify-self: start; align-self: end; }
 .form-error { grid-column: 1 / -1; margin: 0; color: #b42318; }
+.success-message {
+  margin: 14px 22px 0;
+  color: #17725b;
+  font-weight: 700;
+}
+.action-cell {
+  white-space: nowrap;
+  width: 1%;
+  text-align: right;
+}
+.action-button {
+  width: 34px;
+  height: 34px;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+  padding: 7px 10px;
+  margin-right: 6px;
+  cursor: pointer;
+  font-weight: 700;
+}
+.action-button.edit { color: var(--accent-strong); }
+.action-button.delete { color: #b42318; }
 
 @media (max-width: 760px) {
   .table-header { flex-direction: column; align-items: flex-start; gap: 12px; }

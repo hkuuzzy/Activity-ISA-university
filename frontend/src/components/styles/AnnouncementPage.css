@@ -1,4 +1,32 @@
 .announcement-list { display: grid; gap: 18px; padding: 20px; }
+.announcement-header { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.announcement-header h2 { margin: 0 0 4px; }
+.announcement-header p { margin: 0; }
+.success-message { margin: 0; color: #17725b; font-weight: 700; }
+.announcement-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fbfdff;
+}
+.announcement-form .field { margin: 0; }
+.announcement-form textarea {
+  width: 100%;
+  min-height: 110px;
+  resize: vertical;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid #d5e1ed;
+  color: var(--text);
+  font: inherit;
+}
+.body-field { grid-column: 1 / -1; }
+.important-field { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.announcement-form .form-error { grid-column: 1 / -1; }
+.announcement-form > button { justify-self: start; }
 .announcement-item {
   background: #fbfdff;
   border: 1px solid var(--line);
@@ -22,7 +50,26 @@
 .announcement-item h2 { margin: 0 0 10px; font-size: 1.3rem; }
 .announcement-item p { margin: 0 0 12px; color: var(--muted); line-height: 1.7; }
 .meta { color: var(--muted); font-size: 0.85rem; }
+.announcement-item-top { display: flex; align-items: flex-start; justify-content: space-between; }
+.announcement-actions { display: flex; gap: 6px; }
+.action-button {
+  width: 34px;
+  height: 34px;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+  cursor: pointer;
+}
+.action-button.edit { color: var(--accent-strong); }
+.action-button.delete { color: #b42318; }
+.announcement-title-row { display: flex; align-items: center; gap: 8px; }
+.announcement-title-row svg { color: var(--warn); }
 
 @media (max-width: 560px) {
   .announcement-item { padding: 18px 16px; }
+  .announcement-header { align-items: flex-start; flex-direction: column; }
+  .announcement-form { grid-template-columns: 1fr; }
+  .body-field { grid-column: 1; }
 }

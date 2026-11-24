@@ -1,7 +1,10 @@
 const express = require("express");
 const mongoose = require("mongoose");
 const { connectToDatabase } = require("./database");
-const { Announcement, Student, Teacher } = require("./models");
+const studentRoutes = require("./routes/studentRoutes");
+const teacherRoutes = require("./routes/teacherRoutes");
+const announcementRoutes = require("./routes/announcementRoutes");
+const dashboardRoutes = require("./routes/dashboardRoutes");
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -12,46 +15,10 @@ app.get("/api/health", (_req, res) => {
   res.json({ status: "ok" });
 });
 
-app.get("/api/students", async (_req, res) => {
-  const students = await Student.find().sort({ _id: 1 }).lean();
-  res.json(students);
-});
-
-app.post("/api/students", async (req, res) => {
-  const student = await Student.create(req.body);
-  res.status(201).json(student);
-});
-
-app.get("/api/teachers", async (_req, res) => {
-  const teachers = await Teacher.find().sort({ _id: 1 }).lean();
-  res.json(teachers);
-});
-
-app.post("/api/teachers", async (req, res) => {
-  const teacher = await Teacher.create(req.body);
-  res.status(201).json(teacher);
-});
-
-app.get("/api/announcements", async (_req, res) => {
-  const announcements = await Announcement.find().sort({ _id: 1 }).lean();
-  res.json(announcements);
-});
-
-app.get("/api/dashboard", async (_req, res) => {
-  const [students, teachers, featuredAnnouncement] = await Promise.all([
-    Student.countDocuments(),
-    Teacher.countDocuments(),
-    Announcement.findOne().sort({ _id: 1 }).lean(),
-  ]);
-
-  res.json({
-    students,
-    teachers,
-    classesToday: 12,
-    attendance: "96%",
-    featuredAnnouncement,
-  });
-});
+app.use("/api/students", studentRoutes);
+app.use("/api/teachers", teacherRoutes);
+app.use("/api/announcements", announcementRoutes);
+app.use("/api/dashboard", dashboardRoutes);
 
 app.use("/api", (_req, res) => {
   res.status(404).json({ error: "API route not found." });

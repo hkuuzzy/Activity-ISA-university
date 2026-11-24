@@ -10,13 +10,11 @@ npm install
 
 Create `backend/.env` by copying `backend/.env.example`. If Compass uses a different MongoDB connection, set `MONGODB_URI` in that file to the connection URI from Compass and use the database name `activity_isa_university`. Keep credentials private; do not put the URI in frontend code or commit `backend/.env`.
 
-Seed the new database with the existing demo students, teachers, and announcements:
+To remove demo/test records from all data collections:
 
 ```sh
 npm run seed --workspace=backend
 ```
-
-The seed command skips any collection that already contains records.
 
 Run the backend and frontend in separate terminals from the repository root:
 

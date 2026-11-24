@@ -1,5 +1,5 @@
-import { Link, NavLink } from "react-router-dom";
-import { GraduationCap, House, Megaphone, UserRound, UsersRound } from "lucide-react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import { GraduationCap, House, LogOut, Megaphone, UserRound, UsersRound } from "lucide-react";
 import "../styles/Layout.css";
 
 const navigation = [
@@ -11,6 +11,13 @@ const navigation = [
 ];
 
 export default function Layout({ children }) {
+  const navigate = useNavigate();
+
+  function logout() {
+    sessionStorage.removeItem("user");
+    navigate("/login");
+  }
+
   return (
     <div className="app">
       <aside className="side">
@@ -35,6 +42,10 @@ export default function Layout({ children }) {
             );
           })}
         </nav>
+        <button className="logout-button" type="button" onClick={logout}>
+          <LogOut size={17} strokeWidth={1.8} aria-hidden="true" />
+          <span>Log out</span>
+        </button>
       </aside>
       <main>{children}</main>
     </div>

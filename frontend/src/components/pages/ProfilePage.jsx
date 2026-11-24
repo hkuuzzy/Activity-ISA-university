@@ -1,35 +1,42 @@
 import Layout from "../navbar/Layout.jsx";
 import PageHeader from "../navbar/PageHeader.jsx";
+import { BadgeCheck, Building2, Clock3, Mail, ShieldCheck } from "lucide-react";
 import "../styles/ProfilePage.css";
 
-const profileInfo = [
-  ["Full Name", "Jane Dela Cruz"],
-  ["Age", "19"],
-  ["Course", "BS Information Technology"],
-  ["Address", "18 San Miguel St., Quezon City"],
-  ["Student No.", "2024-1048"],
-  ["Birthdate", "2006-05-14"],
+const accountInfo = [
+  ["Full Name", "Alexandra Morgan"],
+  ["Email", "alex.morgan@isa.edu"],
+  ["Employee ID", "ADM-2026-001"],
+  ["Department", "Administration"],
+  ["Role", "System Administrator"],
+  ["Status", "Active"],
 ];
 
-const studentSchedule = [
-  ["7:30 AM", "Programming 1", "Room 301"],
-  ["9:00 AM", "Data Structures", "Room 204"],
-  ["10:30 AM", "Physics", "Lab 2"],
-  ["1:00 PM", "English Literature", "Room 110"],
+const adminActivity = [
+  ["Today, 8:42 AM", "Updated student records"],
+  ["Yesterday, 4:18 PM", "Added a faculty account"],
+  ["November 19, 2:05 PM", "Published an announcement"],
 ];
 
 export default function ProfilePage() {
   return (
     <Layout>
-      <PageHeader title="User Profile">Personal information and account details.</PageHeader>
+      <PageHeader title="Administrator Profile">Account information and system access.</PageHeader>
       <div className="profile-layout">
         <section className="card profile-card">
           <div className="profile-top">
-            <div className="avatar-wrap"><div className="avatar">JD</div></div>
-            <div><h2>Jane Dela Cruz</h2><p className="muted">Student ID: 2024-1048</p></div>
+            <div className="avatar-wrap"><div className="avatar">AM</div></div>
+            <div>
+              <div className="profile-name-row">
+                <h2>Alexandra Morgan</h2>
+                <span className="role-badge"><ShieldCheck size={15} /> Administrator</span>
+              </div>
+              <p className="muted">ADM-2026-001</p>
+            </div>
           </div>
+          <h3 className="section-heading">Account Details</h3>
           <div className="profile-grid">
-            {profileInfo.map(([label, value]) => (
+            {accountInfo.map(([label, value]) => (
               <div className="info-block" key={label}>
                 <span className="label">{label}</span>
                 <strong>{value}</strong>
@@ -37,15 +44,32 @@ export default function ProfilePage() {
             ))}
           </div>
         </section>
-        <section className="card schedule-panel">
-          <h3>Student Schedule</h3>
-          {studentSchedule.map(([time, subject, room]) => (
-            <div className="schedule-item" key={time}>
-              <div className="time">{time}</div>
-              <div><strong>{subject}</strong><span>{room}</span></div>
+        <aside className="profile-side">
+          <section className="card access-panel">
+            <h3>Access Summary</h3>
+            <div className="access-item">
+              <div className="access-icon"><Mail size={18} /></div>
+              <div><span>Email</span><strong>Verified</strong></div>
             </div>
-          ))}
-        </section>
+            <div className="access-item">
+              <div className="access-icon"><Building2 size={18} /></div>
+              <div><span>Organization</span><strong>ISA University</strong></div>
+            </div>
+            <div className="access-item">
+              <div className="access-icon"><BadgeCheck size={18} /></div>
+              <div><span>Permissions</span><strong>Full access</strong></div>
+            </div>
+          </section>
+          <section className="card activity-panel">
+            <h3>Recent Activity</h3>
+            {adminActivity.map(([time, description]) => (
+              <div className="activity-item" key={`${time}-${description}`}>
+                <Clock3 size={16} />
+                <div><strong>{description}</strong><span>{time}</span></div>
+              </div>
+            ))}
+          </section>
+        </aside>
       </div>
     </Layout>
   );
