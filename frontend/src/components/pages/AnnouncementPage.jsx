@@ -7,13 +7,27 @@ import useApi from "../../services/useApi.js";
 import { request } from "../../services/api.js";
 import "../styles/AnnouncementPage.css";
 
+function formatPostedDate(value) {
+  const parsedDate = new Date(value);
+  return Number.isNaN(parsedDate.getTime()) ? value : parsedDate.toLocaleDateString();
+}
+
 export default function AnnouncementPage() {
   const { data, error, loading, reload } = useApi("/api/announcements");
+  const { data: departments = [] } = useApi("/api/departments");
   const [formOpen, setFormOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
+  let user = null;
+  try {
+    user = JSON.parse(sessionStorage.getItem("user") || "null");
+  } catch {
+    sessionStorage.removeItem("user");
+  }
+  const canManage = ["teacher", "admin"].includes(user?.role);
+  const isAdmin = user?.role === "admin";
 
   function openCreateForm() {
     setEditingId(null);
@@ -77,6 +91,15 @@ export default function AnnouncementPage() {
     }
   }
 
+  async function markAsRead(announcement) {
+    try {
+      await request(`/api/announcements/${announcement._id}/read`, { method: "POST" });
+      await reload();
+    } catch (readError) {
+      setFormError(readError.message);
+    }
+  }
+
   const editingAnnouncement = data?.find((item) => item._id === editingId);
 
   return (
@@ -90,17 +113,18 @@ export default function AnnouncementPage() {
               <h2>Published Notices</h2>
               <p className="muted">{data.length} announcement{data.length === 1 ? "" : "s"}</p>
             </div>
-            <button
+            {canManage && <button
               className="btn-small"
               type="button"
               onClick={() => formOpen ? closeForm() : openCreateForm()}
             >
               {formOpen ? "Cancel" : "+ Add Announcement"}
-            </button>
+            </button>}
           </div>
           {successMessage && <p className="success-message" role="status">{successMessage}</p>}
+          {formError && !formOpen && <p className="form-error" role="alert">{formError}</p>}
           {formOpen && (
-            <form className="announcement-form" onSubmit={submit}>
+            <form className="announcement-form" key={editingId || "new"} onSubmit={submit}>
               <label className="field">
                 <span>Category</span>
                 <input name="category" defaultValue={editingAnnouncement?.category ?? ""} required />
@@ -109,14 +133,15 @@ export default function AnnouncementPage() {
                 <span>Title</span>
                 <input name="title" defaultValue={editingAnnouncement?.title ?? ""} required />
               </label>
-              <label className="field">
-                <span>Posted By</span>
-                <input name="postedBy" defaultValue={editingAnnouncement?.postedBy ?? ""} required />
-              </label>
-              <label className="field">
-                <span>Posted At</span>
-                <input name="postedAt" defaultValue={editingAnnouncement?.postedAt ?? ""} required />
-              </label>
+              {isAdmin && (
+                <label className="field">
+                  <span>Audience</span>
+                  <select name="department" defaultValue={editingAnnouncement?.department ?? ""}>
+                    <option value="">All departments</option>
+                    {departments.map(({ name }) => <option key={name} value={name}>{name}</option>)}
+                  </select>
+                </label>
+              )}
               <label className="field body-field">
                 <span>Message</span>
                 <textarea name="body" defaultValue={editingAnnouncement?.body ?? ""} required />
@@ -142,7 +167,7 @@ export default function AnnouncementPage() {
             >
               <div className="announcement-item-top">
                 <div className={`tag${announcement.important ? "" : " secondary"}`}>{announcement.category}</div>
-                <div className="announcement-actions">
+                {canManage && <div className="announcement-actions">
                   <button
                     className="action-button edit"
                     type="button"
@@ -162,14 +187,26 @@ export default function AnnouncementPage() {
                   >
                     <Trash2 size={16} aria-hidden="true" />
                   </button>
-                </div>
+                </div>}
               </div>
               <div className="announcement-title-row">
                 {announcement.important && <Megaphone size={18} aria-hidden="true" />}
                 <h2>{announcement.title}</h2>
               </div>
               <p>{announcement.body}</p>
-              <span className="meta">Posted by {announcement.postedBy} - {announcement.postedAt}</span>
+              <span className="meta">
+                Posted by {announcement.postedBy} - {formatPostedDate(announcement.postedAt)}
+                {" · "}{announcement.department || "All departments"}
+                {canManage && ` · ${announcement.readCount ?? 0} read`}
+              </span>
+              <button
+                className={`read-status${announcement.isRead ? " is-read" : ""}`}
+                type="button"
+                disabled={announcement.isRead}
+                onClick={() => markAsRead(announcement)}
+              >
+                {announcement.isRead ? "Read" : "Mark as read"}
+              </button>
             </article>
           ))}
           {data.length === 0 && <p>No announcements have been posted.</p>}

@@ -8,6 +8,14 @@ import "../styles/HomePage.css";
 
 export default function HomePage() {
   const { data, error, loading, reload } = useApi("/api/dashboard");
+  let userRole = "";
+  try {
+    userRole = JSON.parse(sessionStorage.getItem("user") || "null")?.role || "";
+  } catch {
+    sessionStorage.removeItem("user");
+  }
+  const isTeacher = userRole === "teacher";
+  const isAdmin = userRole === "admin";
   return (
     <Layout>
       <PageHeader title="Dashboard">Overview and shortcuts for university administration.</PageHeader>
@@ -34,17 +42,33 @@ export default function HomePage() {
                 <h2>Quick Actions</h2>
               </div>
               <div className="quick-actions">
+                {(isTeacher || isAdmin) && (
                 <Link className="quick-action" to="/students">
                   <span className="quick-icon"><Plus size={18} /></span>
-                  <span><strong>Add Student</strong><small>Open the student directory</small></span>
+                  <span><strong>{isAdmin ? "Manage Students" : "Add Student"}</strong><small>Open the student directory</small></span>
                 </Link>
+                )}
+                {(isTeacher || isAdmin) && (
                 <Link className="quick-action" to="/teachers">
-                  <span className="quick-icon"><Plus size={18} /></span>
-                  <span><strong>Add Teacher</strong><small>Open the faculty directory</small></span>
+                  <span className="quick-icon"><GraduationCap size={18} /></span>
+                  <span><strong>{isAdmin ? "Manage Teachers" : "View Teachers"}</strong><small>{isAdmin ? "Maintain faculty accounts" : "Browse your department"}</small></span>
                 </Link>
+                )}
+                {!isTeacher && !isAdmin && (
+                  <Link className="quick-action" to="/teachers">
+                    <span className="quick-icon"><GraduationCap size={18} /></span>
+                    <span><strong>Browse Teachers</strong><small>View faculty and teacher profiles</small></span>
+                  </Link>
+                )}
+                {isAdmin && (
+                  <Link className="quick-action" to="/admin">
+                    <span className="quick-icon"><Plus size={18} /></span>
+                    <span><strong>Administration</strong><small>Manage departments and audit history</small></span>
+                  </Link>
+                )}
                 <Link className="quick-action" to="/announcements">
                   <span className="quick-icon"><Megaphone size={18} /></span>
-                  <span><strong>Manage Announcements</strong><small>Create, edit, or delete notices</small></span>
+                  <span><strong>{isTeacher || isAdmin ? "Manage Announcements" : "View Announcements"}</strong><small>{isTeacher || isAdmin ? "Create, edit, or delete notices" : "Read university notices"}</small></span>
                 </Link>
               </div>
             </section>

@@ -6,7 +6,7 @@ export async function request(path, options = {}) {
 
   let response;
   try {
-    response = await fetch(path, { ...options, headers });
+    response = await fetch(path, { credentials: "same-origin", ...options, headers });
   } catch {
     throw new Error("Could not reach the API. Make sure the backend is running with npm run dev:backend.");
   }

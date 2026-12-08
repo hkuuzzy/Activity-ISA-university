@@ -1,0 +1,44 @@
+.concerns-page { display: grid; gap: 18px; }
+.concern-submit-heading,
+.concern-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.concern-submit-heading h2,
+.concern-heading h2 { margin: 0 0 4px; }
+.concern-submit-heading p,
+.concern-heading p { margin: 0; }
+.concern-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; margin-top: 18px; }
+.concern-subject,
+.concern-message,
+.concern-form-error,
+.concern-submit-button { grid-column: 1 / -1; }
+.concern-message textarea { min-height: 130px; }
+.concern-list { display: grid; gap: 16px; }
+.concern-item { display: grid; gap: 12px; }
+.concern-status { padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
+.concern-status.pending { color: var(--warn); }
+.concern-status.in_review { color: var(--accent); }
+.concern-status.resolved { color: var(--good); }
+.concern-message { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.concern-recipient { margin: 0; color: var(--muted); }
+.concern-response { padding: 12px 14px; border-left: 3px solid var(--accent); border-radius: 8px; background: rgba(0, 234, 255, 0.06); }
+.concern-response p { margin: 6px 0 0; white-space: pre-wrap; }
+.concern-response-form { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 0 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.concern-response-form textarea { min-height: 90px; }
+.concern-response-form .btn-small { justify-self: start; grid-column: 2; }
+.concern-response-form .form-error { grid-column: 1 / -1; }
+.success-message { margin: 0 0 16px; color: var(--good); }
+
+@media (max-width: 760px) {
+  .concern-submit-heading,
+  .concern-heading { align-items: stretch; }
+  .concern-submit-heading,
+  .concern-heading { flex-direction: column; }
+  .concern-form,
+  .concern-response-form { grid-template-columns: 1fr; }
+  .concern-subject,
+  .concern-message,
+  .concern-form-error,
+  .concern-submit-button,
+  .concern-response-form .btn-small,
+  .concern-response-form .form-error { grid-column: 1; }
+  .concern-response-form .btn-small { justify-self: stretch; }
+}

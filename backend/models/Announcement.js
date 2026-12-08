@@ -8,6 +8,8 @@ const announcementSchema = new mongoose.Schema(
     postedBy: { type: String, required: true, trim: true },
     postedAt: { type: String, required: true },
     important: { type: Boolean, default: false },
+    department: { type: String, default: null, trim: true },
+    readBy: { type: [String], default: [] },
   },
   { timestamps: true },
 );
