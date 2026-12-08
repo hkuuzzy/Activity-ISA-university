@@ -1,0 +1,116 @@
+.app {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  min-height: 100vh;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  background: rgba(10, 15, 26, 0.92);
+  border-right: 1px solid var(--line);
+  padding: 24px 18px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  margin-bottom: 28px;
+}
+
+.brand-mark {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+  color: #080b14;
+  font-weight: 700;
+  box-shadow: 0 0 18px rgba(0, 234, 255, 0.28);
+}
+
+.department-indicator {
+  display: grid;
+  gap: 7px;
+  margin: -10px 0 22px;
+  padding: 12px;
+  border: 1px solid rgba(0, 234, 255, 0.2);
+  border-radius: 12px;
+  background: rgba(0, 234, 255, 0.05);
+}
+.department-indicator-label {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.department-indicator-value {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--accent);
+  font-weight: 800;
+}
+
+.nav-list { display: grid; gap: 8px; }
+.nav-icon { display: inline-flex; flex: 0 0 18px; }
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  color: var(--muted);
+  transition: 0.2s ease;
+}
+.nav-item.active, .nav-item:hover {
+  background: rgba(0, 234, 255, 0.08);
+  color: var(--accent);
+  box-shadow: inset 3px 0 var(--accent), 0 0 18px rgba(0, 234, 255, 0.06);
+}
+
+.logout-button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  margin-top: auto;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+.logout-button:hover {
+  background: rgba(255, 95, 145, 0.08);
+  border-color: rgba(255, 95, 145, 0.45);
+  color: var(--danger);
+}
+
+main { min-width: 0; padding: 36px 32px 48px; }
+
+@media (max-width: 860px) {
+  .app { grid-template-columns: 1fr; }
+  .side {
+    position: static;
+    height: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-list { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+  .logout-button { width: fit-content; margin-top: 16px; }
+  main { padding: 24px 18px 40px; }
+}

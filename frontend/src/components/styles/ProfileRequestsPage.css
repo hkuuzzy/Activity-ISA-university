@@ -1,0 +1,18 @@
+.profile-request-list { display: grid; gap: 16px; }
+.profile-request { display: grid; gap: 14px; }
+.profile-request-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.profile-request-heading h2 { margin: 0 0 4px; font-size: 1.2rem; }
+.profile-request-heading p, .profile-request > p { margin: 0; }
+.request-status { padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 0.8rem; font-weight: 700; text-transform: capitalize; }
+.request-status.pending { color: var(--warn); }
+.request-status.approved { color: var(--good); }
+.request-status.rejected { color: var(--danger); }
+.requested-changes { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin: 0; }
+.requested-changes div { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; }
+.requested-changes dt { color: var(--muted); font-size: 0.76rem; text-transform: uppercase; }
+.requested-changes dd { margin: 5px 0 0; overflow-wrap: anywhere; }
+.profile-request .field { margin: 0; }
+.profile-request textarea { min-height: 70px; resize: vertical; }
+.request-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.request-actions button { display: inline-flex; align-items: center; gap: 6px; }
+.review-summary { color: var(--muted); }
