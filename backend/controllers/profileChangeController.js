@@ -1,4 +1,4 @@
-const { Department, ProfileChangeRequest, Section, Student } = require("../models");
+const { Course, Department, ProfileChangeRequest, Section, Student } = require("../models");
 const { recordAudit } = require("../audit/record");
 const { yearLevels } = require("../constants/yearLevels");
 const {
@@ -51,6 +51,13 @@ exports.createRequest = async (req, res) => {
     res.status(403).json({ error: "Only students can submit profile change requests." });
     return;
   }
+  const student = await Student.findById(req.account._id)
+    .select("department year section course")
+    .lean();
+  if (!student) {
+    res.status(404).json({ error: "Student account not found." });
+    return;
+  }
   if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
     res.status(400).json({ error: "Profile change details must be provided as an object." });
     return;
@@ -70,10 +77,14 @@ exports.createRequest = async (req, res) => {
     }
     if (typeof value === "string") requestedChanges[field] = value.trim();
   }
-  if (requestedChanges.year || requestedChanges.section || requestedChanges.department) {
-    const department = requestedChanges.department || req.account.department;
-    const year = requestedChanges.year || req.account.year;
-    const section = requestedChanges.section || req.account.section;
+  if (requestedChanges.year || requestedChanges.section) {
+    const department = requestedChanges.department || student.department;
+    const year = requestedChanges.year || student.year;
+    const section = requestedChanges.section || student.section;
+    if (!year || !section) {
+      res.status(400).json({ error: "A valid year and section assignment is required." });
+      return;
+    }
     if (!yearLevels.includes(year)) {
       res.status(400).json({ error: "Choose 1st, 2nd, 3rd, or 4th year." });
       return;
@@ -90,6 +101,14 @@ exports.createRequest = async (req, res) => {
     res.status(400).json({ error: "Choose an existing department." });
     return;
   }
+  if (requestedChanges.course || requestedChanges.department) {
+    const department = requestedChanges.department || student.department;
+    const course = requestedChanges.course || student.course;
+    if (!await Course.exists({ department, name: course })) {
+      res.status(400).json({ error: "Choose a registered course for this department." });
+      return;
+    }
+  }
   if (await ProfileChangeRequest.exists({ studentId: req.account._id, status: "pending" })) {
     res.status(409).json({ error: "You already have a pending profile change request." });
     return;
@@ -97,9 +116,9 @@ exports.createRequest = async (req, res) => {
 
   const changeRequest = await ProfileChangeRequest.create({
     studentId: req.account._id,
-    department: req.account.department,
-    year: req.account.year,
-    section: req.account.section,
+    department: student.department,
+    year: student.year,
+    section: student.section,
     requestedChanges,
   });
   await recordAudit(req.account, "submitted", "profile-change-request", changeRequest.id, {
@@ -148,6 +167,27 @@ exports.reviewRequest = async (req, res) => {
     ) {
       res.status(400).json({ error: "The requested department no longer exists." });
       return;
+    }
+    if (changeRequest.requestedChanges.course || changeRequest.requestedChanges.department) {
+      const student = await Student.findById(changeRequest.studentId).select("department course").lean();
+      const department = changeRequest.requestedChanges.department || student?.department;
+      const course = changeRequest.requestedChanges.course || student?.course;
+      if (!student || !await Course.exists({ department, name: course })) {
+        res.status(400).json({ error: "The requested course is no longer available for this department." });
+        return;
+      }
+    }
+    if (changeRequest.requestedChanges.year || changeRequest.requestedChanges.section) {
+      const department = changeRequest.requestedChanges.department || changeRequest.department;
+      const year = changeRequest.requestedChanges.year || changeRequest.year;
+      const section = changeRequest.requestedChanges.section || changeRequest.section;
+      if (
+        !yearLevels.includes(year) ||
+        !await Section.exists({ department, year, name: section })
+      ) {
+        res.status(400).json({ error: "The requested year and section assignment is no longer valid." });
+        return;
+      }
     }
     const student = await Student.findByIdAndUpdate(
       changeRequest.studentId,

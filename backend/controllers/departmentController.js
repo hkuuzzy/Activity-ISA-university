@@ -1,6 +1,7 @@
 const {
   Announcement,
   ConcernReport,
+  Course,
   Department,
   ProfileChangeRequest,
   Section,
@@ -58,6 +59,7 @@ exports.renameDepartment = async (req, res) => {
   await Promise.all([
     Student.updateMany({ department: previousName }, { $set: { department: name } }),
     Teacher.updateMany({ department: previousName }, { $set: { department: name } }),
+    Course.updateMany({ department: previousName }, { $set: { department: name } }),
     Section.updateMany({ department: previousName }, { $set: { department: name } }),
     Announcement.updateMany({ department: previousName }, { $set: { department: name } }),
     ConcernReport.updateMany({ department: previousName }, { $set: { department: name } }),
@@ -92,6 +94,7 @@ exports.deleteDepartment = async (req, res) => {
       ],
     }),
     Section.exists({ department: department.name }),
+    Course.exists({ department: department.name }),
   ]);
   if (inUse.some(Boolean)) {
     res.status(409).json({ error: "This department still has accounts or records assigned to it." });

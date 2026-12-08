@@ -23,6 +23,12 @@ export default function ProfilePage() {
   const [successMessage, setSuccessMessage] = useState("");
   const [changeRequests, setChangeRequests] = useState([]);
   const { data: departments = [] } = useApi("/api/departments");
+  const { data: sections = [] } = useApi("/api/sections");
+  const { data: courses = [] } = useApi("/api/courses");
+  const [studentDepartment, setStudentDepartment] = useState("");
+  const [studentYear, setStudentYear] = useState("");
+  const [studentSection, setStudentSection] = useState("");
+  const [studentCourse, setStudentCourse] = useState("");
   const isTeacher = user.role === "teacher";
   const isStudent = user.role === "student";
   const roleLabel = isTeacher ? "Teacher" : isStudent ? "Student" : "Administrator";
@@ -33,6 +39,7 @@ export default function ProfilePage() {
     ["Department / Faculty", user.department || (user.role === "admin" ? "All departments" : "")],
     ...(isStudent ? [["Course", user.course]] : []),
     ...(isStudent ? [["Address", user.address], ["Birthdate", user.birthdate]] : []),
+    ...(isStudent ? [["Year", user.year], ["Section", user.section]] : []),
     ["Age", user.age],
     ["Role", roleLabel],
   ];
@@ -51,6 +58,10 @@ export default function ProfilePage() {
         if (!active) return;
         sessionStorage.setItem("user", JSON.stringify(currentUser));
         setUser(currentUser);
+        setStudentDepartment(currentUser.department || "");
+        setStudentYear(currentUser.year || "");
+        setStudentSection(currentUser.section || "");
+        setStudentCourse(currentUser.course || "");
         setChangeRequests(requests);
       })
       .catch((error) => {
@@ -70,7 +81,13 @@ export default function ProfilePage() {
       if (isStudent) {
         const requestedChanges = Object.fromEntries(
           Object.entries(formData)
-            .filter(([field]) => ["name", "age", "department", "course", "address", "birthdate"].includes(field))
+            .filter(([field]) => ["name", "age", "department", "course", "address", "birthdate", "year", "section"].includes(field))
+            .filter(([field]) => {
+              if (field === "year" || field === "section") {
+                if (!studentYear || !studentSection) return false;
+              }
+              return true;
+            })
             .filter(([field, value]) => String(value) !== String(user[field] ?? "")),
         );
         if (Object.keys(requestedChanges).length === 0) {
@@ -122,7 +139,15 @@ export default function ProfilePage() {
               <button
                 className="btn-small"
                 type="button"
-                onClick={() => { setEditing(true); setFormError(""); setSuccessMessage(""); }}
+                onClick={() => {
+                  setStudentDepartment(user.department || "");
+                  setStudentYear(user.year || "");
+                  setStudentSection(user.section || "");
+                  setStudentCourse(user.course || "");
+                  setEditing(true);
+                  setFormError("");
+                  setSuccessMessage("");
+                }}
               >
                 Edit Profile
               </button>
@@ -158,15 +183,83 @@ export default function ProfilePage() {
                 <>
                   <label className="field">
                     <span>Department / Faculty</span>
-                    <select name="department" defaultValue={user.department ?? ""} required>
+                    <select
+                      name="department"
+                      value={studentDepartment}
+                      onChange={(event) => {
+                        setStudentDepartment(event.target.value);
+                        setStudentYear("");
+                        setStudentSection("");
+                        setStudentCourse("");
+                      }}
+                      required
+                    >
                       {departments.map(({ name }) => (
                         <option key={name} value={name}>{name}</option>
                       ))}
                     </select>
                   </label>
                   <label className="field">
+                    <span>Year</span>
+                    <select
+                      name="year"
+                      value={studentYear}
+                      onChange={(event) => {
+                        setStudentYear(event.target.value);
+                        setStudentSection("");
+                      }}
+                      required
+                    >
+                      <option value="" disabled>Select a year</option>
+                      {["1st", "2nd", "3rd", "4th"].map((year) => (
+                        <option key={year} value={year}>{year}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="field">
+                    <span>Section</span>
+                    <select
+                      name="section"
+                      value={studentSection}
+                      onChange={(event) => setStudentSection(event.target.value)}
+                      required
+                    >
+                      <option value="" disabled>Select a section</option>
+                      {sections
+                        .filter((section) => section.department === studentDepartment && section.year === studentYear)
+                        .map((section) => (
+                          <option key={section._id} value={section.name}>{section.name}</option>
+                        ))}
+                    </select>
+                    {studentDepartment && studentYear && !sections.some(
+                      (section) => section.department === studentDepartment && section.year === studentYear,
+                    ) && (
+                      <p className="profile-error" role="alert">
+                        No sections are currently assigned for {studentDepartment} - {studentYear}.
+                        Ask an administrator to create one before changing this assignment.
+                      </p>
+                    )}
+                  </label>
+                  <label className="field">
                     <span>Course</span>
-                    <input name="course" defaultValue={user.course ?? ""} required />
+                    <select
+                      name="course"
+                      value={studentCourse}
+                      onChange={(event) => setStudentCourse(event.target.value)}
+                      required
+                    >
+                      <option value="" disabled>Select a course</option>
+                      {courses
+                        .filter((course) => course.department === studentDepartment)
+                        .map((course) => (
+                          <option key={course._id} value={course.name}>{course.name}</option>
+                        ))}
+                    </select>
+                    {studentDepartment && !courses.some((course) => course.department === studentDepartment) && (
+                      <p className="profile-error" role="alert">
+                        No courses are registered for {studentDepartment}. Ask department staff to add one.
+                      </p>
+                    )}
                   </label>
                   <label className="field">
                     <span>Address</span>
@@ -174,7 +267,13 @@ export default function ProfilePage() {
                   </label>
                   <label className="field">
                     <span>Birthdate</span>
-                    <input name="birthdate" type="date" defaultValue={user.birthdate ?? ""} required />
+                    <input
+                      name="birthdate"
+                      type="date"
+                      max={new Date().toISOString().split("T")[0]}
+                      defaultValue={user.birthdate ?? ""}
+                      required
+                    />
                   </label>
                   <label className="field">
                     <span>Student number</span>

@@ -1,4 +1,4 @@
-const { Admin, Department, Section, Student, Teacher } = require("../models");
+const { Admin, Course, Department, Section, Student, Teacher } = require("../models");
 const { hashPassword } = require("./password");
 const { yearLevels } = require("../constants/yearLevels");
 const { validateSectionAssignments } = require("../utils/sectionAssignments");
@@ -48,6 +48,14 @@ async function createAccount(role, data) {
       name: section,
     })) {
       const error = new Error("Choose a valid year and section for this department.");
+      error.status = 400;
+      throw error;
+    }
+    if (typeof data.course !== "string" || !await Course.exists({
+      department: data.department.trim(),
+      name: data.course.trim(),
+    })) {
+      const error = new Error("Choose a registered course for this department.");
       error.status = 400;
       throw error;
     }

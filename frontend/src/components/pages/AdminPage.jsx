@@ -110,6 +110,7 @@ export default function AdminPage() {
       <div className="admin-shortcuts">
         <Link className="card admin-shortcut" to="/students"><strong>Manage students</strong><span>Search, filter, export, and maintain student records.</span></Link>
         <Link className="card admin-shortcut" to="/teachers"><strong>Manage teachers</strong><span>Maintain teacher accounts across departments.</span></Link>
+        <Link className="card admin-shortcut" to="/courses"><strong>Manage courses</strong><span>Maintain approved courses for each department.</span></Link>
         <Link className="card admin-shortcut" to="/profile-requests"><strong>Profile requests</strong><span>Review requested student profile changes.</span></Link>
       </div>
       <LoadState loading={loading} error={error} onRetry={reload} />

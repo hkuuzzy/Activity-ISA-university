@@ -14,6 +14,8 @@ const fieldLabels = {
   course: "Course",
   address: "Address",
   birthdate: "Birthdate",
+  year: "Year",
+  section: "Section",
 };
 
 export default function ProfileRequestsPage() {

@@ -1,5 +1,5 @@
 import { Link, NavLink } from "react-router-dom";
-import { Building2, ClipboardCheck, GraduationCap, House, LogOut, Megaphone, MessageSquareWarning, Settings, UserRound, UsersRound } from "lucide-react";
+import { BookOpen, Building2, ClipboardCheck, GraduationCap, House, LogOut, Megaphone, MessageSquareWarning, Settings, UserRound, UsersRound } from "lucide-react";
 import { useState } from "react";
 import { request } from "../../services/api.js";
 import "../styles/Layout.css";
@@ -27,7 +27,10 @@ export default function Layout({ children }) {
   const navigation = [
     ...baseNavigation,
     ...(["teacher", "admin"].includes(user?.role)
-      ? [{ to: "/profile-requests", label: "Profile Requests", icon: ClipboardCheck }]
+      ? [
+        { to: "/profile-requests", label: "Profile Requests", icon: ClipboardCheck },
+        { to: "/courses", label: "Courses", icon: BookOpen },
+      ]
       : []),
     ...(user?.role === "admin"
       ? [{ to: "/admin", label: "Admin", icon: Settings }]

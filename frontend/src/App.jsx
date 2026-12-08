@@ -10,6 +10,7 @@ import TeacherPage from "./components/pages/TeacherPage.jsx";
 import AdminPage from "./components/pages/AdminPage.jsx";
 import ProfileRequestsPage from "./components/pages/ProfileRequestsPage.jsx";
 import ConcernsPage from "./components/pages/ConcernsPage.jsx";
+import CoursesPage from "./components/pages/CoursesPage.jsx";
 
 function RequireAuth({ user, checking }) {
   if (checking) return <p className="muted">Checking your account...</p>;
@@ -60,6 +61,7 @@ export default function App() {
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/announcements" element={<AnnouncementPage />} />
         <Route path="/concerns" element={<ConcernsPage />} />
+        <Route path="/courses" element={["teacher", "admin"].includes(user?.role) ? <CoursesPage /> : <Navigate to="/home" replace />} />
         <Route path="/profile-requests" element={["teacher", "admin"].includes(user?.role) ? <ProfileRequestsPage /> : <Navigate to="/home" replace />} />
         <Route path="/admin" element={user?.role === "admin" ? <AdminPage /> : <Navigate to="/home" replace />} />
       </Route>

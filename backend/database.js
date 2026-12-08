@@ -1,7 +1,7 @@
 const path = require("node:path");
 const dotenv = require("dotenv");
 const mongoose = require("mongoose");
-const { Department, Student, Teacher } = require("./models");
+const { Course, Department, Student, Teacher } = require("./models");
 const { departments: defaultDepartments } = require("./constants/departments");
 
 dotenv.config({ path: path.join(__dirname, ".env") });
@@ -25,6 +25,17 @@ async function connectToDatabase() {
   ].filter((name) => typeof name === "string" && name.trim()));
   await Promise.all([...existingDepartments].map((name) =>
     Department.updateOne({ name }, { $setOnInsert: { name } }, { upsert: true }),
+  ));
+  const existingCourses = await Student.aggregate([
+    { $match: { department: { $type: "string" }, course: { $type: "string", $ne: "" } } },
+    { $group: { _id: { department: "$department", name: "$course" } } },
+  ]);
+  await Promise.all(existingCourses.map(({ _id }) =>
+    Course.updateOne(
+      { department: _id.department, name: _id.name },
+      { $setOnInsert: { department: _id.department, name: _id.name } },
+      { upsert: true },
+    ),
   ));
   console.log(`Connected to MongoDB database "${mongoose.connection.name}".`);
 }

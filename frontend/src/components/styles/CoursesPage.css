@@ -1,0 +1,18 @@
+.course-catalog-panel { padding: 22px; }
+.course-catalog-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; margin-bottom: 18px; }
+.course-catalog-heading h2 { margin: 0 0 5px; }
+.course-catalog-heading p { margin: 0; }
+.course-department-filter { min-width: 220px; margin: 0; }
+.course-catalog-form { display: flex; align-items: end; flex-wrap: wrap; gap: 12px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.course-catalog-form .field { flex: 1 1 220px; margin: 0; }
+.course-catalog-list { display: grid; }
+.course-catalog-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.course-catalog-row:last-child { border-bottom: 0; }
+.course-catalog-row > div:first-child { display: grid; gap: 4px; }
+.course-catalog-row span { color: var(--muted); font-size: 0.88rem; }
+.course-catalog-actions { display: flex; gap: 8px; }
+
+@media (max-width: 600px) {
+  .course-catalog-heading { flex-direction: column; }
+  .course-department-filter { width: 100%; }
+}

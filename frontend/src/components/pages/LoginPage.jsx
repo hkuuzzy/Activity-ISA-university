@@ -11,7 +11,7 @@ const accountFields = {
     ["department", "Department", "select"],
     ["year", "Year level", "year-select"],
     ["section", "Section", "section-select"],
-    ["course", "Course", "text"],
+    ["course", "Course", "course-select"],
     ["address", "Address", "text"],
     ["birthdate", "Birthdate", "date"],
   ],
@@ -26,12 +26,14 @@ const accountFields = {
 export default function LoginPage({ onLogin }) {
   const { data: departments = [], error: departmentError } = useApi("/api/departments");
   const { data: sections = [] } = useApi("/api/sections");
+  const { data: courses = [] } = useApi("/api/courses");
   const [isRegistering, setIsRegistering] = useState(false);
   const [role, setRole] = useState("student");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [selectedDepartment, setSelectedDepartment] = useState("");
   const [selectedYear, setSelectedYear] = useState("");
+  const [selectedCourse, setSelectedCourse] = useState("");
 
   async function submit(event) {
     event.preventDefault();
@@ -85,6 +87,20 @@ export default function LoginPage({ onLogin }) {
                         <option key={section._id} value={section.name}>{section.name}</option>
                       ))}
                   </select>
+                ) : type === "course-select" ? (
+                  <select
+                    name={name}
+                    value={selectedCourse}
+                    onChange={(event) => setSelectedCourse(event.target.value)}
+                    required
+                  >
+                    <option value="" disabled>Select a course</option>
+                    {courses
+                      .filter((course) => course.department === selectedDepartment)
+                      .map((course) => (
+                        <option key={course._id} value={course.name}>{course.name}</option>
+                      ))}
+                  </select>
                 ) : type === "section-multi-select" ? (
                   <select name={name} multiple size={Math.min(5, Math.max(3, sections.filter((section) => section.department === selectedDepartment).length))}>
                     {sections
@@ -110,7 +126,11 @@ export default function LoginPage({ onLogin }) {
                     name={name}
                     defaultValue=""
                     required
-                    onChange={name === "department" ? (event) => setSelectedDepartment(event.target.value) : undefined}
+                    onChange={name === "department" ? (event) => {
+                      setSelectedDepartment(event.target.value);
+                      setSelectedYear("");
+                      setSelectedCourse("");
+                    } : undefined}
                   >
                     <option value="" disabled>Select a department</option>
                     {departments.map(({ name }) => (

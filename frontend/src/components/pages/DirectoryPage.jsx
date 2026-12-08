@@ -25,6 +25,7 @@ export default function DirectoryPage({ config }) {
   const { data, error, loading, reload } = useApi(`${config.endpoint}?${query}`);
   const { data: departments = [] } = useApi("/api/departments");
   const { data: sections = [] } = useApi("/api/sections");
+  const { data: courses = [] } = useApi("/api/courses");
   const [formOpen, setFormOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState("");
@@ -35,6 +36,7 @@ export default function DirectoryPage({ config }) {
   const [exporting, setExporting] = useState(false);
   const [formDepartment, setFormDepartment] = useState("");
   const [formYear, setFormYear] = useState("");
+  const [formCourse, setFormCourse] = useState("");
   const user = storedUser();
   const isAdmin = user?.role === "admin";
   const canManage = isAdmin || (user?.role === "teacher" && !config.readOnly);
@@ -50,6 +52,7 @@ export default function DirectoryPage({ config }) {
     setEditingId(null);
     setFormDepartment(user?.department || "");
     setFormYear("");
+    setFormCourse("");
     setFormOpen(true);
     setFormError("");
     setSuccessMessage("");
@@ -60,6 +63,7 @@ export default function DirectoryPage({ config }) {
     setEditingId(record._id);
     setFormDepartment(record.department || "");
     setFormYear(record.year || "");
+    setFormCourse(record.course || "");
     setFormOpen(true);
     setFormError("");
     setSuccessMessage("");
@@ -227,7 +231,11 @@ export default function DirectoryPage({ config }) {
                     <select
                       name={name}
                       required
-                      onChange={(event) => setFormDepartment(event.target.value)}
+                      onChange={(event) => {
+                        setFormDepartment(event.target.value);
+                        setFormCourse("");
+                        setFormYear("");
+                      }}
                       defaultValue={editingId ? records.find((record) => record._id === editingId)?.[name] ?? "" : ""}
                     >
                       <option value="" disabled>Select a department</option>
@@ -251,6 +259,20 @@ export default function DirectoryPage({ config }) {
                         .map((section) => (
                           <option key={section._id} value={section._id}>{section.year} · {section.name}</option>
                         ))}
+                    </select>
+                  ) : inputType === "course-select" ? (
+                    <select
+                        name={name}
+                        required
+                        value={formCourse}
+                        onChange={(event) => setFormCourse(event.target.value)}
+                    >
+                        <option value="" disabled>Select a course</option>
+                        {courses
+                          .filter((course) => course.department === formDepartment)
+                          .map((course) => (
+                            <option key={course._id} value={course.name}>{course.name}</option>
+                          ))}
                     </select>
                   ) : name === "year" ? (
                     <select

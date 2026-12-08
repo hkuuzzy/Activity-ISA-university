@@ -7,6 +7,7 @@ const teacherRoutes = require("./routes/teacherRoutes");
 const announcementRoutes = require("./routes/announcementRoutes");
 const dashboardRoutes = require("./routes/dashboardRoutes");
 const departmentRoutes = require("./routes/departmentRoutes");
+const courseRoutes = require("./routes/courseRoutes");
 const profileChangeRoutes = require("./routes/profileChangeRoutes");
 const auditRoutes = require("./routes/auditRoutes");
 const reportRoutes = require("./routes/reportRoutes");
@@ -28,6 +29,7 @@ app.use("/api/teachers", teacherRoutes);
 app.use("/api/announcements", announcementRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/departments", departmentRoutes);
+app.use("/api/courses", courseRoutes);
 app.use("/api/profile-requests", profileChangeRoutes);
 app.use("/api/audit", auditRoutes);
 app.use("/api/reports", reportRoutes);
@@ -41,6 +43,10 @@ app.use("/api", (_req, res) => {
 app.use((error, _req, res, _next) => {
   if (error.code === 11000) {
     const duplicateField = Object.keys(error.keyPattern || {})[0];
+    if (error.keyPattern?.department && error.keyPattern?.name) {
+      res.status(409).json({ error: "A course with that name already exists in this department." });
+      return;
+    }
     const errorMessages = {
       studentId: "You already have a pending profile change request.",
       name: "A department with that name already exists.",

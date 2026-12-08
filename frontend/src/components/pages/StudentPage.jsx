@@ -13,7 +13,7 @@ const config = {
     ["department", "Department", "text"],
     ["year", "Year", "year-select"],
     ["section", "Section", "section-select"],
-    ["course", "Course", "text"],
+    ["course", "Course", "course-select"],
     ["address", "Address", "text"],
     ["studentNo", "Student No.", "text"],
     ["birthdate", "Birthdate", "date"],

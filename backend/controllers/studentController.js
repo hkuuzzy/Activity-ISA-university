@@ -1,4 +1,4 @@
-const { Department, Section, Student } = require("../models");
+const { Course, Department, Section, Student } = require("../models");
 const { createAccount } = require("../auth/accounts");
 const { recordAudit } = require("../audit/record");
 const { escapeRegex, getPagination, getSearch } = require("../utils/pagination");
@@ -85,13 +85,28 @@ exports.updateStudent = async (req, res) => {
     res.status(400).json({ error: "Choose an existing department." });
     return;
   }
-  if (updates.year !== undefined || updates.section !== undefined) {
-    const studentDepartment = updates.department || req.account.department;
-    const existingStudent = await Student.findOne(scopedFilter).select("department year section").lean();
+  const changesAssignment = ["department", "course", "year", "section"]
+    .some((field) => updates[field] !== undefined);
+  let existingStudent;
+  if (changesAssignment) {
+    existingStudent = await Student.findOne(scopedFilter)
+      .select("department course year section")
+      .lean();
     if (!existingStudent) {
       res.status(404).json({ error: "Student not found." });
       return;
     }
+  }
+  if (updates.course !== undefined || updates.department !== undefined) {
+    const department = updates.department ?? existingStudent.department;
+    const course = updates.course ?? existingStudent.course;
+    if (!await Course.exists({ department, name: course })) {
+      res.status(400).json({ error: "Choose a registered course for this department." });
+      return;
+    }
+  }
+  if (updates.department !== undefined || updates.year !== undefined || updates.section !== undefined) {
+    const studentDepartment = updates.department ?? existingStudent.department;
     const year = updates.year ?? existingStudent.year;
     const section = updates.section ?? existingStudent.section;
     if (!yearLevels.includes(year)) {
